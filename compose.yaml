@@ -13,7 +13,7 @@ services:
       timeout: 3s
       retries: 5
   app:
-    image: devops-platform-app:4.0
+    image: devops-platform-app:latest
     logging:
       driver: syslog
       options:
