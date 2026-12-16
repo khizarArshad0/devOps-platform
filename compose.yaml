@@ -1,0 +1,63 @@
+name: devops-platform
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  app:
+    image: devops-platform-app:4.0
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "udp://127.0.0.1:5140"
+        tag: "devops-platform-app"
+    restart: unless-stopped
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:4001:4000"
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: devops_user
+      MYSQL_DATABASE: devops_db
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_app_password
+      REDIS_URL: redis://redis:6379
+    secrets:
+      - mysql_app_password
+    depends_on:
+      - mysql
+      - redis
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      MYSQL_DATABASE: devops_db
+      MYSQL_USER: devops_user
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_app_password
+    secrets:
+      - mysql_root_password
+      - mysql_app_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command:
+      - "--innodb-buffer-pool-size=128M"
+      - "--max-connections=30"
+
+secrets:
+  mysql_root_password:
+    file: ./secrets/mysql_root_password.txt
+  mysql_app_password:
+    file: ./secrets/mysql_app_password.txt
+
+volumes:
+  redis_data:
+  mysql_data:

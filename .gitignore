@@ -1,0 +1,25 @@
+
+/secrets/
+app/node_modules/
+
+/secrets/
+app/node_modules/
+/backups/
+/backups/
+
+# Database credentials
+/secrets/
+
+# Database backups
+/backups/
+
+# Node.js dependencies
+app/node_modules/
+
+# Local configuration
+.env
+.env.*
+
+# Temporary and backup files
+*.bak
+*.partial
